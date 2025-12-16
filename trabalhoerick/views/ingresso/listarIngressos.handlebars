@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+    {{> menu}}
+    <h1>Lista de Ingressos</h1>
+
+<ul>
+    {{#each ingressos}}
+        <li>
+            Sessão: {{this.SessaoId}} - Preço: {{this.preco}}
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+        <li>
+            Preço: R$ {{preco}} <br>
+            Sessão: {{Sessao.dataHora}}
+
+            <form method="POST" action="/ingressos/excluir/{{id}}" style="display:inline;">
+                <button type="submit">Excluir</button>
+            </form>
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+</html>

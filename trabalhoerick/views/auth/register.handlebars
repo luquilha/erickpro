@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastro</title>
+  <style>
+    body{font-family:Arial, sans-serif;margin:20px}
+    form{max-width:420px}
+    label{display:block;margin-top:12px}
+    input,select{width:100%;padding:8px;margin-top:6px}
+    button{margin-top:12px;padding:8px 12px}
+    #message{margin-top:12px;color:darkgreen}
+  </style>
+</head>
+<body>
+  {{> menu}}
+  <h1>Cadastro</h1>
+  <form id="registerForm">
+    <label>Usuário
+      <input type="text" id="username" required />
+    </label>
+    <label>Senha
+      <input type="password" id="password" required />
+    </label>
+    <label>Papel
+      <select id="role" required>
+        <option value="">Selecione o papel</option>
+        <option value="admin">Administrador</option>
+        <option value="user">Usuário</option>
+      </select>
+    </label>
+    <button type="submit">Registrar</button>
+  </form>
+  <div id="message"></div>
+  <p><a href="/">Voltar</a></p>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      try {
+        const res = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('message').innerText = data.message || 'Registrado com sucesso';
+          setTimeout(() => location.href = '/auth/login', 900);
+        } else {
+          document.getElementById('message').innerText = data.message || 'Erro';
+          document.getElementById('message').style.color = 'crimson';
+        }
+      } catch (err) {
+        document.getElementById('message').innerText = 'Erro de rede';
+        document.getElementById('message').style.color = 'crimson';
+      }
+    });
+  </script>
+</body>
+</html>

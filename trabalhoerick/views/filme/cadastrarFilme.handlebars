@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {{> menu}}
+        <h1>Cadastrar Filme</h1>
+
+        <form method="POST" action="/filmes">
+                <label>Nome: <input type="text" name="nome" required></label>
+                <label>Gêneros (separados por vírgula): <input type="text" name="generos" placeholder="Ação,Comédia"></label>
+                <label>Atores (separados por vírgula): <input type="text" name="atores" placeholder="Ator 1,Ator 2"></label>
+                <fieldset>
+                    <legend>Sessão inicial (opcional)</legend>
+                    <label>Data/Hora: <input type="datetime-local" name="dataHora"></label>
+                    <label>Local: <input type="text" name="local" placeholder="Sala 1"></label>
+                    <label>Preço do ingresso: <input type="number" step="0.01" name="preco" placeholder="20.00"></label>
+                    <label>Quantidade de ingressos (capacidade): <input type="number" name="capacidade" value="40"></label>
+                </fieldset>
+                <button type="submit">Salvar</button>
+        </form>
+
+        <a href="/filmes">Voltar</a>
+</body>
+</html>

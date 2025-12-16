@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+ {{> menu}}
+ <h1>Detalhes do Filme</h1>
+
+<p><strong>ID:</strong> {{filme.id}}</p>
+<p><strong>Nome:</strong> {{filme.nome}}</p>
+
+{{#if generos}}
+    <h3>Gêneros</h3>
+    <ul>
+        {{#each generos}}
+            <li>{{this.nome}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+{{#if atores}}
+    <h3>Atores</h3>
+    <ul>
+        {{#each atores}}
+            <li>{{this.nome}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+<h3>Sessões e ingressos</h3>
+<p><strong>Ingressos vendidos (total):</strong> {{vendidos}}</p>
+<p><strong>Ingressos disponíveis (total):</strong> {{disponiveis_total}}</p>
+
+{{#if sessoes}}
+    <ul>
+        {{#each sessoes}}
+            <li>
+                Sessão: {{this.id}} — Data/Hora: {{this.dataHora}}
+                <br>Ingressos vendidos nesta sessão: {{this.vendidosSessao}}
+                <br>Ingressos disponíveis nesta sessão: {{this.disponiveisSessao}}
+                {{#if this.Ingressos}}
+                    <br>Preços desta sessão:
+                    <ul>
+                        {{#each this.Ingressos}}
+                            <li>{{this.preco}}</li>
+                        {{/each}}
+                    </ul>
+                {{/if}}
+                                {{#if this.disponiveisSessao}}
+                                    <form action="/ingressos" method="POST" style="margin-top:8px;">
+                                        <input type="hidden" name="sessaoId" value="{{this.id}}">
+                                        <input type="hidden" name="preco" value="{{this.preco}}">
+                                        <div>Preço: R$ {{this.preco}}</div>
+                                        <button type="submit">Comprar ingresso</button>
+                                    </form>
+                                {{else}}
+                  <div style="color:crimson;margin-top:8px;">Ingressos esgotados para esta sessão</div>
+                {{/if}}
+            </li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+{{#if precos}}
+    <h4>Preços encontrados</h4>
+    <ul>
+        {{#each precos}}
+            <li>{{this}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+{{#if criticas}}
+    <h3>Críticas</h3>
+    <ul>
+        {{#each criticas}}
+            <li>
+                <strong>{{this.autor}}</strong> (nota: {{this.nota}})
+                <p>{{this.texto}}</p>
+            </li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+{{#if user}}
+    <h3>Enviar crítica</h3>
+    <form action="/criticas" method="POST">
+        <input type="hidden" name="filmeId" value="{{filme.id}}">
+        <label>Nota (0-10): <input type="number" name="nota" min="0" max="10" required></label><br>
+        <label>Comentário:<br>
+            <textarea name="texto" rows="4" cols="50" required></textarea>
+        </label><br>
+        <button type="submit">Enviar crítica</button>
+    </form>
+{{else}}
+    <p>Para enviar crítica, <a href="/auth/login">faça login</a> ou <a href="/auth/register">cadastre-se</a>.</p>
+{{/if}}
+
+<a href="/filmes">Voltar</a>
+
+</body>
+</html>

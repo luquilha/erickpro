@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+<body>
+    {{> menu}}
+    <h1>Cadastrar Sessao</h1>
+
+<form method="POST" action="/sessoes">
+    <label>Filme:
+        <select name="filmeId">
+            {{#each filmes}}
+                <option value="{{this.id}}">{{this.nome}}</option>
+            {{/each}}
+        </select>
+    </label>
+    <label>Data/Hora: <input type="datetime-local" name="dataHora"></label>
+    <button type="submit">Salvar</button>
+</form>
+
+</body>
+
+</body>
+</html>

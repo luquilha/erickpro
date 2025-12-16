@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+<body>
+    {{> menu}}
+    <h1>Comprar Ingresso</h1>
+
+<form method="POST" action="/ingressos">
+    <label>Sessão:
+        <select name="sessaoId">
+            {{#each sessoes}}
+                <option value="{{this.id}}">{{this.dataHora}}</option>
+            {{/each}}
+        </select>
+    </label>
+    <label>Preço: <input type="number" name="preco" step="0.01"></label>
+    <button type="submit">Comprar</button>
+</form>
+
+</body>
+</body>
+</html>

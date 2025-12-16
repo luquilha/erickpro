@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+    {{> menu}}
+    <h1>Lista de Sessoes</h1>
+
+<ul>
+    {{#each sessoes}}
+        <li>
+            {{this.dataHora}} - Filme: {{this.FilmeId}}
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+        <li>
+            Filme: {{Filme.nome}} <br>
+            Horário: {{dataHora}}
+
+            <form method="POST" action="/sessoes/excluir/{{id}}" style="display:inline;">
+                <button type="submit">Excluir</button>
+            </form>
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+</html>

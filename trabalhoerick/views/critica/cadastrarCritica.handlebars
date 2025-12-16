@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Cadastrar Crítica</h1>
+<body>
+    {{> menu}}
+    <h1>Cadastrar Crítica</h1>
+
+<form method="POST" action="/criticas">
+    <label>Autor: <input type="text" name="autor"></label>
+    <label>Texto: <textarea name="texto"></textarea></label>
+    <label>Nota: <input type="number" name="nota" min="0" max="10"></label>
+    <label>Filme:
+        <select name="filmeId">
+            {{#each filmes}}
+                <option value="{{this.id}}">{{this.nome}}</option>
+            {{/each}}
+        </select>
+    </label>
+    <button type="submit">Salvar</button>
+</form>
+
+</body>

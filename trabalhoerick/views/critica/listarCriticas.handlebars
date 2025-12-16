@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+    {{> menu}}
+    <h1>Críticas</h1>
+
+<a href="/criticas/novo">Cadastrar Crítica</a>
+
+<ul>
+    {{#each criticas}}
+        <li>
+            Autor: {{this.autor}} - Nota: {{this.nota}} - FilmeId: {{this.FilmeId}}
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+            Filme: {{Filme.nome}} <br>
+            "{{texto}}"
+            
+            <form action="/criticas/excluir/{{id}}" method="POST" style="display:inline;">
+                <button type="submit">Excluir</button>
+            </form>
+        </li>
+    {{/each}}
+</ul>
+
+</body>
+</html>

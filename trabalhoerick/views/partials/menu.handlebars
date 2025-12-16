@@ -1,0 +1,51 @@
+<style>
+  nav { background: #333; color: white; padding: 1rem; position: relative; }
+  .menu-toggle { display: none; cursor: pointer; color: white; font-weight: bold; }
+  .menu { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .menu-main a, .menu-actions a { color: #ffdddd; padding: 0.5rem 0.75rem; text-decoration: none; border-radius: 4px; }
+  .menu-main a:hover, .menu-actions a:hover { background: #5c5555; }
+  @media (max-width:768px){
+    .menu-toggle { display: inline-block; }
+    .menu { display: none; position: absolute; top: 60px; left: 0; width: 100%; background: #333; flex-direction: column; padding: 0.5rem 0; }
+    .menu.show { display: flex; }
+  }
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 5; }
+  #overlay.show { display: block; }
+  nav .menu { z-index: 10; }
+</style>
+<nav>
+  <span class="menu-toggle" id="menuToggle">☰ Menu</span>
+  <div class="menu" id="menu">
+    <div class="menu-main">
+      <a href="/">Home</a>
+      <a href="/filmes">Filmes</a>
+      <a href="/generos">Gêneros</a>
+      <a href="/sessoes">Sessões</a>
+      <a href="/ingressos">Ingressos</a>
+      <a href="/atores">Atores</a>
+      <a href="/criticas">Críticas</a>
+    </div>
+    <div class="menu-actions">
+      {{#if isAdmin}}
+        <span style="color:#ffd">Olá, {{user.username}} (admin)</span>
+        <a href="/auth/logout">Logout</a>
+      {{else}}
+        <a href="/auth/register">Cadastro</a>
+        <a href="/auth/login">Login</a>
+      {{/if}}
+    </div>
+  </div>
+</nav>
+<div id="overlay" aria-hidden="true"></div>
+<script>
+  (function(){
+    const menuToggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('menu');
+    const overlay = document.getElementById('overlay');
+    function openMenu(){ if(menu) menu.classList.add('show'); if(overlay) overlay.classList.add('show'); }
+    function closeMenu(){ if(menu) menu.classList.remove('show'); if(overlay) overlay.classList.remove('show'); }
+    if(menuToggle) menuToggle.addEventListener('click', ()=>{ if(menu && menu.classList.contains('show')) closeMenu(); else openMenu(); });
+    if(menu) Array.from(menu.querySelectorAll('a[href^="/"]')).forEach(a=>a.addEventListener('click', ()=>closeMenu()));
+    if(overlay) overlay.addEventListener('click', ()=>closeMenu());
+  })();
+</script>
