@@ -1,5 +1,5 @@
 const { Model, DataTypes } = require('sequelize');
-const db = require('../config/database');
+const db = require('../database');
 
 class Genero extends Model {}
 

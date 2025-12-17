@@ -1,31 +1,41 @@
-const { DataTypes } = require("sequelize");
-const db = require("../config/database");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../database');
+const Endereco = require('./endereco.model');
 
-const Filme = require("./filme.model");
+const Sessao = sequelize.define('Sessao', {
+  dataHora: {
+    type: DataTypes.DATE,
+    allowNull: false
+  },
 
-const Sessao = db.define("Sessao", {
-    dataHora: {
-        type: DataTypes.DATE,
-        allowNull: false
-    }
-    ,
-    local: {
-        type: DataTypes.STRING,
-        allowNull: true
-    },
-    capacidade: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 40
-    },
-    preco: {
-        type: DataTypes.FLOAT,
-        allowNull: true
-    }
+  local: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+
+  capacidade: {
+    type: DataTypes.INTEGER,
+    defaultValue: 40
+  },
+
+  preco: {
+    type: DataTypes.FLOAT,
+    allowNull: true
+  }
+}, {
+  tableName: 'sessoes',
+  timestamps: true
 });
 
-// RELACIONAMENTO
-Filme.hasMany(Sessao);
-Sessao.belongsTo(Filme);
+Sessao.belongsTo(Endereco, {
+  foreignKey: {
+    name: 'enderecoId',
+    allowNull: false
+  }
+});
+
+Endereco.hasMany(Sessao, {
+  foreignKey: 'enderecoId'
+});
 
 module.exports = Sessao;

@@ -1,11 +1,11 @@
-const { DataTypes } = require("sequelize");
-const db = require("../config/database");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../database');
 
-const Filme = db.define("Filme", {
-    nome: {
-        type: DataTypes.STRING,
-        allowNull: false
-    }
+const Filme = sequelize.define('Filme', {
+  nome: {
+    type: DataTypes.STRING,
+    allowNull: false
+  }
 });
 
 module.exports = Filme;

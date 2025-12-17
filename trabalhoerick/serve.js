@@ -1,7 +1,8 @@
+const exphbs = require('express-handlebars');
 const express = require('express');
 const serve = express();
-const exphbs = require('express-handlebars');
-const db = require('./config/database');
+const sequelize = require('./database'); //
+require('./models');
 
 const crypto = require('crypto');
 const User = require('./models/user.model');
@@ -9,11 +10,12 @@ const session = require('express-session');
 
 //models
 const Filme = require('./models/filme.model');
-const Genero = require('./models/genero.model');
 const Sessao = require('./models/sessao.model');
 const Ingresso = require('./models/ingresso.model');
+const Genero = require('./models/genero.model');
 const Ator = require('./models/ator.model');
 const Critica = require('./models/critica.model');
+const Endereco = require('./models/endereco.model');
 
 //porta do servidor
 const port = 3000;
@@ -49,21 +51,6 @@ serve.use((req, res, next) => {
 });
 serve.engine('handlebars', exphbs.engine({ defaultLayout: false }));
 serve.set('view engine', 'handlebars');
-
-// Associações many-to-many entre Filme <-> Genero e Filme <-> Ator
-Filme.belongsToMany(Genero, { through: 'FilmeGenero' });
-Genero.belongsToMany(Filme, { through: 'FilmeGenero' });
-
-Filme.belongsToMany(Ator, { through: 'FilmeAtor' });
-Ator.belongsToMany(Filme, { through: 'FilmeAtor' });
-
-// associações entre usuário e críticas/ingressos (usar foreignKey consistente 'userId')
-User.hasMany(Critica, { foreignKey: 'userId' });
-Critica.belongsTo(User, { foreignKey: 'userId' });
-
-User.hasMany(Ingresso, { foreignKey: 'userId' });
-Ingresso.belongsTo(User, { foreignKey: 'userId' });
-
 
 
 // filme // 
@@ -111,8 +98,8 @@ serve.get('/filmes/ver/:id', async (req, res) => {
     // buscar sessoes do filme com ingressos
     const sessoes = await Sessao.findAll({ where: { filmeId: id }, include: [Ingresso] });
 
-      // buscar críticas do filme
-      const criticas = await Critica.findAll({ where: { filmeId: id }, include: [User] });
+    // buscar críticas do filme
+    const criticas = await Critica.findAll({ where: { filmeId: id }, include: [User] });
 
     // calcular ingressos vendidos por sessão e por filme, e coletar preços
     const MAX_TICKETS_PER_SESSION = 40;
@@ -136,7 +123,7 @@ serve.get('/filmes/ver/:id', async (req, res) => {
       vendidos: vendidosTotal,
       disponiveis_total: sessoesData.reduce((acc, s) => acc + s.disponiveisSessao, 0),
       precos: Array.from(priceSet)
-      ,criticas: criticas.map(c=>c.toJSON())
+      , criticas: criticas.map(c => c.toJSON())
     });
   } catch (e) {
     console.log(e.message);
@@ -167,49 +154,59 @@ serve.post('/filmes/:id/editar', isAdmin, async (req, res) => {
   }
 });
 
-//criar filme (apenas admin)
 serve.post('/filmes', isAdmin, async (req, res) => {
+  const t = await sequelize.transaction();
+
   try {
-    const { nome, generos, atores, dataHora, local, preco, capacidade } = req.body;
-    // criar filme
-    const filme = await Filme.create({ nome });
+    const {
+      nome,
+      dataHora,
+      local,
+      preco,
+      capacidade,
+      rua,
+      numero,
+      bairro,
+      cidade,
+      estado,
+      cep,
+      complemento
+    } = req.body;
 
-    // gerar/associar generos (enviar como lista separada por vírgula)
-    if (generos) {
-      const nomesGenero = generos.split(',').map(s => s.trim()).filter(Boolean);
-      for (const nomeG of nomesGenero) {
-        const [g] = await Genero.findOrCreate({ where: { nome: nomeG }, defaults: { nome: nomeG } });
-        if (filme.addGenero) await filme.addGenero(g);
-      }
-    }
+    const filme = await Filme.create({ nome }, { transaction: t });
 
-    // gerar/associar atores (lista separada por vírgula)
-    if (atores) {
-      const nomesAtor = atores.split(',').map(s => s.trim()).filter(Boolean);
-      for (const nomeA of nomesAtor) {
-        const [a] = await Ator.findOrCreate({ where: { nome: nomeA }, defaults: { nome: nomeA } });
-        if (filme.addAtor) await filme.addAtor(a);
-      }
-    }
-
-    // criar uma sessão inicial para este filme com informações fornecidas
     if (dataHora) {
+      const endereco = await Endereco.create({
+        rua,
+        numero,
+        bairro,
+        cidade,
+        estado,
+        cep,
+        complemento
+      }, { transaction: t });
+
       await Sessao.create({
-        dataHora: dataHora,
-        local: local || null,
-        capacidade: capacidade ? parseInt(capacidade) : 40,
+        dataHora,
+        local,
         preco: preco ? parseFloat(preco) : null,
-        filmeId: filme.id
-      });
+        capacidade: capacidade ? parseInt(capacidade) : 40,
+        filmeId: filme.id,
+        enderecoId: endereco.id
+      }, { transaction: t });
     }
 
+    await t.commit();
     res.redirect('/filmes');
+
   } catch (e) {
-    console.error('Erro ao criar filme:', e);
-    if (e && e.errors) console.error('Detalhes Sequelize:', e.errors);
-    res.status(500).send("Erro ao criar filme");
+    await t.rollback();
+    console.error(e);
+    res.status(500).send('Erro ao criar filme');
   }
 });
+
+
 
 //excluir filme (apenas admin)
 serve.post('/filmes/excluir/:id', isAdmin, async (req, res) => {
@@ -311,16 +308,33 @@ serve.get('/sessoes/novo', async (req, res) => {
 
 serve.post('/sessoes', async (req, res) => {
   try {
+    const {
+      dataHora,
+      local,
+      preco,
+      capacidade,
+      filmeId,
+      enderecoId
+    } = req.body;
+
     await Sessao.create({
-      dataHora: req.body.dataHora,
-      filmeId: req.body.filmeId
+      dataHora,
+      local,
+      preco,
+      capacidade,
+      filmeId,
+      enderecoId
     });
+
     res.redirect('/sessoes');
   } catch (e) {
     console.log(e.message);
     res.status(500).send("Erro ao criar sessão");
   }
 });
+
+
+
 
 //excluir sessao
 serve.post('/sessoes/excluir/:id', async (req, res) => {
@@ -551,7 +565,8 @@ serve.post('/auth/login', async (req, res) => {
 
 
 // sincronizar banco. Usar `alter: true` para atualizar esquema sem dropar dados
-db.sync({ alter: true })
+sequelize.sync({ force: true })
+
   .then(() => console.log('Banco sincronizado (alter)'))
   .catch(erro => console.log('Erro ao sincronizar banco: ' + erro));
 
